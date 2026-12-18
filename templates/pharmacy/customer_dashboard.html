@@ -1,0 +1,106 @@
+
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard | PharmaCare AI{% endblock %}
+{% block heading %}Customer Dashboard{% endblock %}
+
+{% block content %}
+
+<section class="welcome">
+    <div>
+        <p class="eyebrow light">WELCOME TO PHARMACARE AI</p>
+        <h2>Hello, {{ request.user.username }}!</h2>
+        <p>Browse medicines and order from your pharmacy.</p>
+    </div>
+    <div class="welcome-mark">+</div>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <p class="eyebrow">MEDICINE STORE</p>
+            <h3>Available Medicines</h3>
+            
+<form method="get" action="{% url 'customer_dashboard' %}"
+      style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;">
+
+    <input
+        type="text"
+        name="q"
+        value="{{ q }}"
+        placeholder="Search medicine, category or company..."
+        style="flex:1;min-width:220px;padding:12px;border:1px solid #d1d5db;border-radius:8px;"
+    >
+
+    <button type="submit" class="btn primary">
+        Search
+    </button>
+
+    <a href="{% url 'customer_dashboard' %}" class="btn">
+        Clear
+    </a>
+</form>
+
+        </div>
+        <div>
+            <a href="{% url 'customer_cart' %}">🛒 My Cart</a>
+            &nbsp; | &nbsp;
+            <a href="{% url 'customer_orders' %}">My Orders</a>
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Medicine</th>
+                    <th>Category</th>
+                    <th>Company</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Quantity</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for m in medicines %}
+                <tr>
+                    <td><b>{{ m.name }}</b></td>
+                    <td>{{ m.category|default:"General" }}</td>
+                    <td>{{ m.company|default:"N/A" }}</td>
+                    <td>₹{{ m.selling_price }}</td>
+                    <td>{{ m.quantity }}</td>
+                    <td>
+                        <form method="post" action="{% url 'customer_add_to_cart' m.pk %}">
+                            {% csrf_token %}
+                            <input
+                                type="number"
+                                name="quantity"
+                                value="1"
+                                min="1"
+                                max="{{ m.quantity }}"
+                                required
+                                style="width:65px;"
+                            >
+                    </td>
+                    <td>
+                            <button type="submit" class="btn primary">
+                                Add to Cart
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty">
+                        No medicines currently available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block heading %}Delete medicine{% endblock %}{% block content %}<section class="panel form-panel"><p>Are you sure you want to delete <b>{{ object.name }}</b>?</p><form method="post">{% csrf_token %}<a class="btn light" href="{% url 'medicine_list' %}">Cancel</a> <button class="btn danger-btn">Delete</button></form></section>{% endblock %}

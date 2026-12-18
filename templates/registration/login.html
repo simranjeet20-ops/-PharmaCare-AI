@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaCare AI Login</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="login-body">
+
+    <div class="login-card">
+
+        <div class="login-logo">P</div>
+
+        <p class="eyebrow">WELCOME TO PHARMACARE AI</p>
+
+        <h1>PharmaCare AI</h1>
+
+        <p class="muted">Select your account type to continue</p>
+
+        <div class="login-role-options">
+
+            <a href="{% url 'owner_login' %}"
+               class="btn primary full">
+                Pharmacy Owner Login
+            </a>
+
+            <a href="{% url 'customer_login' %}"
+               class="btn primary full">
+                Customer Login
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

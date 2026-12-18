@@ -1,0 +1,121 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Orders | PharmaCare AI{% endblock %}
+{% block heading %}Customer Orders{% endblock %}
+
+{% block content %}
+
+<section class="welcome">
+    <div>
+        <p class="eyebrow light">PHARMACY OPERATIONS</p>
+        <h2>Order Management</h2>
+        <p>Review customer orders and update their delivery status.</p>
+    </div>
+    <div class="welcome-mark">▤</div>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <p class="eyebrow">CUSTOMER PURCHASES</p>
+            <h3>All Orders</h3>
+        </div>
+        <span>{{ orders|length }} Orders</span>
+    </div>
+
+    {% for order in orders %}
+    <div style="border:1px solid #e5e7eb;border-radius:14px;padding:20px;margin-bottom:20px;">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div>
+                <h3>Order #{{ order.id }}</h3>
+                <p>Customer: <b>{{ order.customer.username }}</b></p>
+                <p>{{ order.created_at|date:"d M Y, h:i A" }}</p>
+            </div>
+
+            <span class="pill">{{ order.status }}</span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ item.medicine.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>₹{{ item.unit_price }}</td>
+                        <td>₹{{ item.line_total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-top:15px;">
+            <div>
+        <p><b>Payment:</b> {{ order.payment_method }}</p>
+
+<p>
+    <b>Delivery Address:</b>
+    {{ order.delivery_address|linebreaksbr|default:"Not provided" }}
+</p>
+
+<h3>Total: ₹{{ order.total }}</h3>
+                           </div>
+
+            <div>
+                {% if order.status == "Pending" %}
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="order_id" value="{{ order.id }}">
+                    <input type="hidden" name="status" value="Accepted">
+                    <button type="submit" class="btn primary">
+                        Accept Order
+                    </button>
+                </form>
+
+                {% elif order.status == "Accepted" %}
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="order_id" value="{{ order.id }}">
+                    <input type="hidden" name="status" value="Packed">
+                    <button type="submit" class="btn primary">
+                        Mark as Packed
+                    </button>
+                </form>
+
+                {% elif order.status == "Packed" %}
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="order_id" value="{{ order.id }}">
+                    <input type="hidden" name="status" value="Delivered">
+                    <button type="submit" class="btn primary">
+                        Mark as Delivered
+                    </button>
+                </form>
+
+                {% else %}
+                <p><b>Order Completed</b></p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    {% empty %}
+    <p class="empty">No customer orders available yet.</p>
+    {% endfor %}
+
+</section>
+
+{% endblock %}

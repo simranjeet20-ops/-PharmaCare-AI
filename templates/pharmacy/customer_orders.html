@@ -1,0 +1,76 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Orders | PharmaCare AI{% endblock %}
+{% block heading %}My Orders{% endblock %}
+
+{% block content %}
+
+<section class="welcome">
+    <div>
+        <p class="eyebrow light">ORDER MANAGEMENT</p>
+        <h2>My Orders</h2>
+        <p>Track your medicine orders and their status.</p>
+    </div>
+    <div class="welcome-mark">▤</div>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <h3>Order History</h3>
+        <a href="{% url 'customer_dashboard' %}">Continue Shopping</a>
+    </div>
+
+    {% for order in orders %}
+    <div style="border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:18px;">
+
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+            <div>
+                <h3>Order #{{ order.id }}</h3>
+                <p>{{ order.created_at|date:"d M Y, h:i A" }}</p>
+            </div>
+            <div>
+                <span class="pill">{{ order.status }}</span>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Medicine</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td>{{ item.medicine.name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>₹{{ item.unit_price }}</td>
+                        <td>₹{{ item.line_total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p><b>Payment:</b> {{ order.payment_method }}</p>
+
+        <p>
+            <b>Delivery Address:</b><br>
+            {{ order.delivery_address|linebreaksbr|default:"Not provided" }}
+        </p>
+
+        <h3>Total: ₹{{ order.total }}</h3>
+
+    </div>
+
+    {% empty %}
+    <p class="empty">You have not placed any orders yet.</p>
+    {% endfor %}
+</section>
+
+{% endblock %}

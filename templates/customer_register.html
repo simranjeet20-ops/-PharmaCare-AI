@@ -1,0 +1,27 @@
+
+{% extends "base.html" %}
+
+{% block title %}Customer Registration | PharmaCare AI{% endblock %}
+{% block heading %}Create Customer Account{% endblock %}
+
+{% block content %}
+<section class="panel" style="max-width:520px;margin:30px auto;padding:30px;">
+    <h2>Join PharmaCare AI</h2>
+    <p>Create your account to browse and order medicines.</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn primary">
+            Create Account
+        </button>
+    </form>
+
+    <p style="margin-top:20px;">
+        Already registered?
+        <a href="{% url 'login' %}">Login here</a>
+    </p>
+</section>
+{% endblock %}

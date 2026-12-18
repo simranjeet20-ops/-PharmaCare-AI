@@ -1,0 +1,178 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard - PharmaCare AI{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+
+{% block content %}
+
+<section class="welcome">
+    <div>
+        <p class="eyebrow light">YOUR PHARMACY AT A GLANCE</p>
+        <h2>Good to see you, {{ request.user.username }}.</h2>
+        <p>Monitor stock, sales and medicine availability from one place.</p>
+    </div>
+    <div class="welcome-mark">+</div>
+</section>
+
+<div class="stats">
+    <article class="stat">
+        <span>Total medicines</span>
+        <strong>{{ medicine_count }}</strong>
+        <small>Medicine records</small>
+    </article>
+
+    <article class="stat">
+        <span>Today's sales</span>
+        <strong>Rs. {{ sales_today|floatformat:2 }}</strong>
+        <small>Revenue today</small>
+    </article>
+
+    <article class="stat">
+        <span>Low stock</span>
+        <strong>{{ low_stock }}</strong>
+        <small>Items needing attention</small>
+    </article>
+
+    <article class="stat">
+        <span>Near expiry</span>
+        <strong>{{ near_expiry }}</strong>
+        <small>Expiring within 30 days</small>
+    </article>
+</div>
+
+<div class="two-col">
+
+    <section class="panel">
+        <div class="panel-head">
+            <div>
+                <p class="eyebrow">INVENTORY ALERTS</p>
+                <h3>Low stock medicines</h3>
+            </div>
+            <a class="text-link" href="{% url 'medicine_list' %}">View all</a>
+        </div>
+
+        {% for m in low_items %}
+        <div class="list-row">
+            <div>
+                <b>{{ m.name }}</b>
+                <small>{{ m.category|default:"Uncategorized" }}</small>
+            </div>
+            <span class="pill warning">{{ m.quantity }} left</span>
+        </div>
+        {% empty %}
+        <p class="empty">No low-stock medicines right now.</p>
+        {% endfor %}
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <div>
+                <p class="eyebrow">RECENT ACTIVITY</p>
+                <h3>Latest sales</h3>
+            </div>
+            <a class="text-link" href="{% url 'sales' %}">See history</a>
+        </div>
+
+        {% for s in recent_sales %}
+        <div class="list-row">
+            <div>
+                <b>Sale #{{ s.id }}</b>
+                <small>{{ s.customer_name }} · {{ s.created_at|date:"d M, h:i A" }}</small>
+            </div>
+            <strong>Rs. {{ s.total }}</strong>
+        </div>
+        {% empty %}
+        <p class="empty">Sales will appear here after billing.</p>
+        {% endfor %}
+    </section>
+
+</div>
+
+<section class="panel">
+    <div class="panel-head">
+        <div>
+            <p class="eyebrow">MEDICINE SAFETY</p>
+            <h3>Expiry Alerts</h3>
+        </div>
+    </div>
+
+    <h4>Expired Medicines ({{ expired_count }})</h4>
+
+    {% for m in expired_items %}
+    <div class="list-row">
+        <div>
+            <b>{{ m.name }}</b>
+            <small>Batch: {{ m.batch_number|default:"N/A" }}</small>
+        </div>
+        <span class="pill warning">
+            Expired: {{ m.expiry_date|date:"d M Y" }}
+        </span>
+    </div>
+    {% empty %}
+    <p class="empty">No expired medicines found.</p>
+    {% endfor %}
+
+    <div class="panel-head">
+        <h4>Expiring Within 30 Days ({{ near_expiry }})</h4>
+    </div>
+
+    {% for m in expiring_items %}
+    <div class="list-row">
+        <div>
+            <b>{{ m.name }}</b>
+            <small>Batch: {{ m.batch_number|default:"N/A" }}</small>
+        </div>
+        <span class="pill warning">
+            {{ m.expiry_date|date:"d M Y" }}
+        </span>
+    </div>
+    {% empty %}
+    <p class="empty">No medicines expiring within 30 days.</p>
+    {% endfor %}
+</section>
+
+<!-- MATPLOTLIB ANALYTICS SECTION -->
+<section class="panel" style="margin-top:25px;">
+    <div class="panel-head">
+        <div>
+            <p class="eyebrow">BUSINESS INTELLIGENCE</p>
+            <h3>Pharmacy Analytics</h3>
+            <p>Live insights generated using Matplotlib and database records.</p>
+        </div>
+        <span class="pill">Live Analytics</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;">
+
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:15px;">
+            <h3>Sales Trend</h3>
+            <img
+                src="data:image/png;base64,{{ sales_graph }}"
+                alt="Sales trend graph"
+                style="width:100%;height:auto;"
+            >
+        </div>
+
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:15px;">
+            <h3>Medicine Stock</h3>
+            <img
+                src="data:image/png;base64,{{ stock_graph }}"
+                alt="Medicine stock graph"
+                style="width:100%;height:auto;"
+            >
+        </div>
+
+        <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:15px;">
+            <h3>Order Status</h3>
+            <img
+                src="data:image/png;base64,{{ order_graph }}"
+                alt="Customer order status graph"
+                style="width:100%;height:auto;"
+            >
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

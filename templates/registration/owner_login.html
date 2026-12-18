@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Login - PharmaCare AI</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="login-body">
+
+    <div class="login-card">
+
+        <div class="login-logo">P</div>
+
+        <p class="eyebrow">PHARMACY MANAGEMENT</p>
+
+        <h1>Owner Login</h1>
+
+        <p class="muted">Sign in to manage your pharmacy</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+
+            <label>Username</label>
+            <input type="text" name="username"
+                   placeholder="Enter owner username"
+                   required>
+
+            <label>Password</label>
+            <input type="password" name="password"
+                   placeholder="Enter password"
+                   required>
+
+            <button type="submit" class="btn primary full">
+                Sign In
+            </button>
+        </form>
+
+        <p class="hint">
+            Authorized pharmacy owners only.
+        </p>
+
+        <p class="hint">
+            <a href="{% url 'login_portal' %}" class="text-link">
+                Back to Login Selection
+            </a>
+        </p>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Login - PharmaCare AI</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="login-body">
+
+    <div class="login-card">
+
+        <div class="login-logo">P</div>
+
+        <p class="eyebrow">WELCOME BACK</p>
+
+        <h1>Customer Login</h1>
+
+        <p class="muted">Sign in to your customer account</p>
+
+        <form method="post" action="{% url 'customer_login' %}">
+
+            {% csrf_token %}
+
+            {% if error %}
+                <p class="error">{{ error }}</p>
+            {% endif %}
+
+            <label>Username</label>
+            <input
+                type="text"
+                name="username"
+                placeholder="Enter username"
+                required
+            >
+
+            <label>Password</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter password"
+                required
+            >
+
+            <button type="submit" class="btn primary full">
+                Sign In
+            </button>
+
+        </form>
+
+        <div class="hint">
+            <strong>New Customer?</strong>
+
+            <p>
+                Don't have an account?
+
+                <a href="{% url 'customer_register' %}" class="text-link">
+                    Create a Customer Account
+                </a>
+            </p>
+        </div>
+
+        <p class="hint">
+            <a href="{% url 'login_portal' %}" class="text-link">
+                Back to Login Selection
+            </a>
+        </p>
+
+    </div>
+
+</body>
+</html>

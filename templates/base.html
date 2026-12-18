@@ -1,0 +1,70 @@
+
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}PharmaCare AI{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">✚</span>
+            <div>PharmaCare<small>SMART PHARMACY</small></div>
+        </div>
+
+        <nav>
+            {% if request.user.is_staff %}
+                <a href="{% url 'dashboard' %}">▦ &nbsp; Dashboard</a>
+                <a href="{% url 'medicine_list' %}">✚ &nbsp; Medicines</a>
+                <a href="{% url 'billing' %}">▤ &nbsp; Billing</a>
+                <a href="{% url 'owner_orders' %}">▣ &nbsp; Customer Orders</a>
+                <a href="{% url 'sales' %}">◷ &nbsp; Sales History</a>
+                <a href="{% url 'forecast' %}">✧ &nbsp; AI Forecast</a>
+                           {% elif request.user.is_authenticated %}
+                <a href="{% url 'customer_dashboard' %}">⌂ &nbsp; Home</a>
+            {% endif %}
+        </nav>
+    <div class="side-bottom">
+    <span>● System online</span>
+
+    {% if request.user.is_authenticated %}
+        <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">↪ Logout</button>
+        </form>
+    {% else %}
+        <a href="{% url 'login' %}">Login</a>
+    {% endif %}
+</div>
+
+</aside>
+
+    <main class="main">
+        <header>
+            <div>
+                <p class="eyebrow">PHARMACY MANAGEMENT</p>
+                <h1>{% block heading %}Overview{% endblock %}</h1>
+            </div>
+            <div class="user-pill">✦ &nbsp; {{ request.user.username }}</div>
+        </header>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+        <footer>PharmaCare AI · Smart inventory, simpler pharmacy operations</footer>
+    </main>
+
+</div>
+</body>
+</html>
